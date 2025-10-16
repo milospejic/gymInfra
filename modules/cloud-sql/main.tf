@@ -1,0 +1,16 @@
+resource "google_sql_database_instance" "default" {
+  name             = var.instance_name
+  database_version = "SQLSERVER_2019_STANDARD"
+  region           = var.gcp_region
+  root_password = var.db_root_password
+  settings {
+    tier = "db-n1-standard-1"
+    ip_configuration {
+      ipv4_enabled    = false
+      private_network = var.network_id
+    }
+  }
+
+  deletion_protection = false
+}
+

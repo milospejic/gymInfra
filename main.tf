@@ -1,0 +1,43 @@
+terraform {
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "6.44.0"
+    }
+  }
+}
+
+provider "google" {
+  project = var.gcp_project_id
+  region  = var.gcp_region
+}
+
+module "network" {
+  source       = "./modules/network"
+  network_name = "gym-app-vpc"
+  gcp_region   = var.gcp_region
+  gcp_project_id = var.gcp_project_id
+}
+
+module "cloud_sql_instance" {
+  source        = "./modules/cloud-sql"
+  instance_name = "gym-app-db-instance-private"
+  gcp_region    = var.gcp_region
+  network_id    = module.network.network_id
+  db_root_password = var.db_password
+}
+
+module "cloud_run_service" {
+  source       = "./modules/cloud-run"
+  service_name = "gym-backend-service"
+  gcp_region   = var.gcp_region
+  image_name   = "${var.gcp_region}-docker.pkg.dev/${var.gcp_project_id}/${module.artifact_registry.repository_name}/gym-backend:latest"
+  network_name = module.network.network_name
+  db_connection_string = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};"
+}
+
+module "artifact_registry" {
+  source        = "./modules/artifact-registry"
+  gcp_region    = var.gcp_region
+  repository_id = "gym-app-images"
+}
