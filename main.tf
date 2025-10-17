@@ -36,8 +36,3 @@ module "cloud_run_service" {
   db_connection_string = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};"
 }
 
-module "artifact_registry" {
-  source        = "./modules/artifact-registry"
-  gcp_region    = var.gcp_region
-  repository_id = "gym-app-images"
-}
