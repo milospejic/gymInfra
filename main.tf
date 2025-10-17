@@ -13,26 +13,26 @@ provider "google" {
 }
 
 module "network" {
-  source       = "./modules/network"
-  network_name = "gym-app-vpc"
-  gcp_region   = var.gcp_region
+  source         = "./modules/network"
+  network_name   = "gym-app-vpc"
+  gcp_region     = var.gcp_region
   gcp_project_id = var.gcp_project_id
 }
 
 module "cloud_sql_instance" {
-  source        = "./modules/cloud-sql"
-  instance_name = "gym-app-db-instance-private"
-  gcp_region    = var.gcp_region
-  network_id    = module.network.network_id
+  source           = "./modules/cloud-sql"
+  instance_name    = "gym-app-db-instance-private"
+  gcp_region       = var.gcp_region
+  network_id       = module.network.network_id
   db_root_password = var.db_password
+  db_user          = var.db_user
 }
-
 module "cloud_run_service" {
-  source       = "./modules/cloud-run"
-  service_name = "gym-backend-service"
-  gcp_region   = var.gcp_region
-  image_name   = "${var.gcp_region}-docker.pkg.dev/${var.gcp_project_id}/${module.artifact_registry.repository_name}/gym-backend:latest"
-  network_name = module.network.network_name
+  source               = "./modules/cloud-run"
+  service_name         = "gym-backend-service"
+  gcp_region           = var.gcp_region
+  image_name           = "${var.gcp_region}-docker.pkg.dev/${var.gcp_project_id}/${module.artifact_registry.repository_name}/gym-backend:latest"
+  network_name         = module.network.network_name
   db_connection_string = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};"
 }
 

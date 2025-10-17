@@ -10,8 +10,16 @@ resource "google_compute_subnetwork" "default" {
   network       = google_compute_network.default.id
 }
 
-resource "google_private_service_access" "private_service_connection" {
-  network_id       = google_compute_network.default.id
-  reserved_range   = "10.0.1.0/24"
-  service_project_id = var.gcp_project_id
+resource "google_compute_global_address" "private_ip_alloc" {
+  name          = "${var.network_name}-private-ip-alloc"
+  purpose       = "VPC_PEERING"
+  address_type  = "INTERNAL"
+  prefix_length = 16
+  network       = google_compute_network.default.id
+}
+
+resource "google_service_networking_connection" "default" {
+  network                 = google_compute_network.default.id
+  service                 = "servicenetworking.googleapis.com"
+  reserved_peering_ranges = [google_compute_global_address.private_ip_alloc.name]
 }

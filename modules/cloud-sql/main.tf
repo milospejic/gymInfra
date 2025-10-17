@@ -14,3 +14,8 @@ resource "google_sql_database_instance" "default" {
   deletion_protection = false
 }
 
+resource "google_sql_user" "default" {
+  name     = var.db_user
+  instance = google_sql_database_instance.default.name
+  password = var.db_root_password
+}

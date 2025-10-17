@@ -18,3 +18,9 @@ variable "db_root_password" {
   type        = string
   sensitive   = true 
 }
+
+variable "db_user" {
+  description = "The name of the database user."
+  type        = string
+  sensitive   = true
+}

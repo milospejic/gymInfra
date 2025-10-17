@@ -21,8 +21,14 @@ variable "prefix" {
   default     = "gym-app"
 }
 
+variable "db_user" {
+  description = "The name of the database user."
+  type        = string
+  sensitive   = true
+}
+
 variable "db_password" {
   description = "The root password for the SQL Server instance."
   type        = string
-  sensitive   = true 
+  sensitive   = true
 }

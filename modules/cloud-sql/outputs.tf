@@ -3,13 +3,14 @@ output "private_ip_address" {
   value       = google_sql_database_instance.default.private_ip_address
 }
 
-output "db_password" {
-  description = "The password for the default database user."
-  value       = random_password.db_password.result
+output "db_user" {
+  description = "The name of the database user."
+  value       = google_sql_user.default.name
   sensitive   = true
 }
 
-output "db_user" {
-  description = "The default user for the database."
-  value       = google_sql_user.default.name
+output "db_password" {
+  description = "The password for the database user."
+  value       = google_sql_user.default.password
+  sensitive   = true
 }
