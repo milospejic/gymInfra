@@ -4,7 +4,7 @@ resource "google_sql_database_instance" "default" {
   region           = var.gcp_region
   root_password = var.db_root_password
   settings {
-    tier = "db-n1-standard-1"
+    tier = "db-custom-1-3840" # 1 vCPU, 3.75GB RAM
     ip_configuration {
       ipv4_enabled    = false
       private_network = var.network_id

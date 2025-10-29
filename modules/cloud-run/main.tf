@@ -1,5 +1,5 @@
 resource "google_vpc_access_connector" "default" {
-  name          = "${var.service_name}-connector"
+  name          = "${var.service_name}-con"
   region        = var.gcp_region
   network       = var.network_name
   ip_cidr_range = "10.8.0.0/28"
