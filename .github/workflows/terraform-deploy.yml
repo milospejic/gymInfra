@@ -36,14 +36,10 @@ jobs:
 
     - name: "Safety Check: Verify 'latest' image exists"
       run: |
-          echo "Checking for image: ${GCP_ARTIFACT_REGISTRY_PATH}/${IMAGE_NAME}:latest"
-          
-          # This command checks if the 'latest' tag exists. If not, the job will fail.
-          gcloud artifacts docker images list "${GCP_ARTIFACT_REGISTRY_PATH}" \
-            --filter="package:${IMAGE_NAME} AND tags:latest" \
-            --format="value(package)" \
-            --project="${{ secrets.GCP_PROJECT_ID }}" | grep "${IMAGE_NAME}" || \
-            (echo "ERROR: Image '${IMAGE_NAME}:latest' not found." && exit 1)
+        echo "Checking for image: ${GCP_ARTIFACT_REGISTRY_PATH}/${IMAGE_NAME}:latest"
+        
+        gcloud artifacts docker images describe "${GCP_ARTIFACT_REGISTRY_PATH}/${IMAGE_NAME}:latest" \
+          --project="${{ secrets.GCP_PROJECT_ID }}"
 
     - name: Set up Terraform
       uses: hashicorp/setup-terraform@v3
