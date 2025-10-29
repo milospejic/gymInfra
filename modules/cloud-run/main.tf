@@ -16,7 +16,7 @@ resource "google_cloud_run_v2_service" "default" {
         container_port = var.container_port
       }
       env {
-        name  = "DB_CONNECTION_STRING"
+        name  = "ConnectionStrings__GymDBConnection"
         value = var.db_connection_string
       }
     }
