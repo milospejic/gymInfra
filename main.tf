@@ -31,7 +31,7 @@ module "cloud_run_service" {
   source               = "./modules/cloud-run"
   service_name         = "gym-backend-service"
   gcp_region           = var.gcp_region
-  image_name           = "${var.gcp_region}-docker.pkg.dev/${var.gcp_project_id}/${module.artifact_registry.repository_name}/gym-app-backend:latest"
+  image_name           = "${var.gcp_region}-docker.pkg.dev/${var.gcp_project_id}/gym-app-images/gym-app-backend:latest"
   network_name         = module.network.network_name
   db_connection_string = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};TrustServerCertificate=True"
 }
