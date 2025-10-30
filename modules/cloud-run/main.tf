@@ -1,5 +1,5 @@
-resource "google_vpc_access_connector" "default" {
-  name          = "${var.service_name}-con"
+resource "google_vpc_access_connector" "main" {
+  name          = "${var.service_name}-c1"
   region        = var.gcp_region
   network       = var.network_name
   ip_cidr_range = "10.8.0.0/28"
@@ -23,7 +23,7 @@ resource "google_cloud_run_v2_service" "default" {
       }
     }
     vpc_access {
-      connector = google_vpc_access_connector.default.id
+      connector = google_vpc_access_connector.main.id
       egress    = "all-traffic"
     }
   }
