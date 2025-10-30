@@ -11,6 +11,9 @@ resource "google_sql_database_instance" "default" {
     }
   }
 
+  depends_on = [
+    var.private_service_connection
+  ]
   deletion_protection = false
 }
 

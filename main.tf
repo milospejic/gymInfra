@@ -4,6 +4,11 @@ terraform {
       source  = "hashicorp/google"
       version = "6.44.0"
     }
+    google-beta = {
+      source = "hashicorp/google-beta"
+      version = "~>4"
+    }
+
   }
 }
 
@@ -26,6 +31,8 @@ module "cloud_sql_instance" {
   network_id       = module.network.network_id
   db_root_password = var.db_password
   db_user          = var.db_user
+  private_service_connection = module.network.private_vpc_connection
+
 }
 module "cloud_run_service" {
   source               = "./modules/cloud-run"

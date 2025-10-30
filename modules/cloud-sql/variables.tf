@@ -24,3 +24,8 @@ variable "db_user" {
   type        = string
   sensitive   = true
 }
+
+variable "private_service_connection" {
+  description = "Dependency for the private service connection"
+  type        = any
+}
