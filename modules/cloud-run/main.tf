@@ -3,6 +3,7 @@ resource "google_vpc_access_connector" "default" {
   region        = var.gcp_region
   network       = var.network_name
   ip_cidr_range = "10.8.0.0/28"
+  min_throughput = 200
   max_throughput = 300
 }
 
