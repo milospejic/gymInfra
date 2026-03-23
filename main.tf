@@ -2,7 +2,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "6.44.0"
+      version = "7.24.0"
     }
     google-beta = {
       source = "hashicorp/google-beta"
@@ -34,12 +34,21 @@ module "cloud_sql_instance" {
   private_service_connection = module.network.private_vpc_connection
 
 }
+
+module "db_secret" {
+  source      = "./modules/secrets"
+  secret_id   = "gym-db-connection-string"
+  secret_data = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};TrustServerCertificate=True"
+}
+
 module "cloud_run_service" {
   source               = "./modules/cloud-run"
   service_name         = "gym-backend-service"
   gcp_region           = var.gcp_region
   image_name           = "${var.gcp_region}-docker.pkg.dev/${var.gcp_project_id}/gym-app-images/gym-app-backend:latest"
   network_name         = module.network.network_name
-  db_connection_string = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};TrustServerCertificate=True"
+  
+  db_secret_id         = module.db_secret.secret_id
+  db_secret_full_id    = module.db_secret.secret_full_id
 }
 

@@ -19,13 +19,23 @@ variable "container_port" {
   default     = 7151
 }
 
-variable "db_connection_string" {
-  description = "The connection string for the database."
-  type        = string
-  sensitive   = true
-}
-
 variable "network_name" {
   description = "The name of the VPC network."
   type        = string
+}
+
+variable "db_secret_id" {
+  description = "The short ID of the DB Connection String secret."
+  type        = string
+}
+
+variable "db_secret_full_id" {
+  description = "The full resource ID of the DB Connection String secret."
+  type        = string
+}
+
+variable "max_instances" {
+  description = "The maximum number of container instances for the Cloud Run service."
+  type        = number
+  default     = 2
 }
