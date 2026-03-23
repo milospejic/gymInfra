@@ -45,10 +45,15 @@ module "cloud_run_service" {
   source               = "./modules/cloud-run"
   service_name         = "gym-backend-service"
   gcp_region           = var.gcp_region
-  image_name           = "${var.gcp_region}-docker.pkg.dev/${var.gcp_project_id}/gym-app-images/gym-app-backend:latest"
+  image_name           = "us-docker.pkg.dev/cloudrun/container/hello"
+
   network_name         = module.network.network_name
-  
   db_secret_id         = module.db_secret.secret_id
   db_secret_full_id    = module.db_secret.secret_full_id
 }
 
+module "artifact_registry" {
+  source        = "./modules/artifact-registry"
+  location      = var.gcp_region
+  repository_id = "gym-app-images"
+}

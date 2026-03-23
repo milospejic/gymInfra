@@ -17,11 +17,18 @@ resource "google_vpc_access_connector" "main" {
   min_throughput = 200
   max_throughput = 300
 }
-
 resource "google_cloud_run_v2_service" "default" {
   name     = var.service_name
   location = var.gcp_region
 
+  lifecycle {
+    ignore_changes = [
+      template[0].containers[0].image,
+      client,
+      client_version
+    ]
+  }
+  # --------------------------------
 
   scaling {
       max_instance_count = var.max_instances
@@ -51,6 +58,7 @@ resource "google_cloud_run_v2_service" "default" {
     }
   }
 }
+
 /*
 resource "google_cloud_run_service_iam_policy" "noauth" {
   location = google_cloud_run_v2_service.default.location
