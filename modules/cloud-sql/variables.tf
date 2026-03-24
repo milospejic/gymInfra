@@ -16,7 +16,7 @@ variable "network_id" {
 variable "db_root_password" {
   description = "The root password for the SQL Server instance."
   type        = string
-  sensitive   = true 
+  sensitive   = true
 }
 
 variable "db_user" {

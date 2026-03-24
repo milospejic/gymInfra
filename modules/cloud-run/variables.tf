@@ -39,3 +39,8 @@ variable "max_instances" {
   type        = number
   default     = 2
 }
+
+variable "environment" {
+  description = "The environment the app is running in (e.g., Development, Production)"
+  type        = string
+}

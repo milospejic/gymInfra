@@ -9,17 +9,12 @@ resource "google_secret_manager_secret_iam_member" "secret_access" {
   member    = "serviceAccount:${google_service_account.cloud_run_sa.email}"
 }
 
-resource "google_vpc_access_connector" "main" {
-  name          = "${var.service_name}-c1"
-  region        = var.gcp_region
-  network       = var.network_name
-  ip_cidr_range = "10.8.0.0/28"
-  min_throughput = 200
-  max_throughput = 300
-}
+
 resource "google_cloud_run_v2_service" "default" {
   name     = var.service_name
   location = var.gcp_region
+
+  deletion_protection = false
 
   lifecycle {
     ignore_changes = [
@@ -28,10 +23,9 @@ resource "google_cloud_run_v2_service" "default" {
       client_version
     ]
   }
-  # --------------------------------
 
   scaling {
-      max_instance_count = var.max_instances
+    max_instance_count = var.max_instances
   }
   template {
     service_account = google_service_account.cloud_run_sa.email
@@ -41,9 +35,9 @@ resource "google_cloud_run_v2_service" "default" {
       ports {
         container_port = var.container_port
       }
-      
+
       env {
-        name  = "ConnectionStrings__GymDBConnection"
+        name = "ConnectionStrings__GymDBConnection"
         value_source {
           secret_key_ref {
             secret  = var.db_secret_id
@@ -51,10 +45,18 @@ resource "google_cloud_run_v2_service" "default" {
           }
         }
       }
+
+      env {
+        name  = "ASPNETCORE_ENVIRONMENT"
+        value = var.environment
+      }
     }
     vpc_access {
-      connector = google_vpc_access_connector.main.id
-      egress    = "all-traffic"
+      network_interfaces {
+        network    = var.network_name
+        subnetwork = "${var.network_name}-subnetwork"
+      }
+      egress = "ALL_TRAFFIC"
     }
   }
 }
