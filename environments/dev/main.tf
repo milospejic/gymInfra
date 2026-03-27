@@ -36,12 +36,13 @@ module "cloud_sql_instance" {
   db_root_password           = var.db_password
   db_user                    = var.db_user
   private_service_connection = module.network.private_vpc_connection
+  database_name              = var.database_name
 }
 
 module "db_secret" {
   source      = "../../modules/secrets"
   secret_id   = "gym-db-connection-string-dev"
-  secret_data = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};TrustServerCertificate=True"
+  secret_data = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${var.db_user};Password=${var.db_password};TrustServerCertificate=True"
 }
 
 module "cloud_run_service" {
