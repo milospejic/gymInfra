@@ -3,6 +3,11 @@ variable "instance_name" {
   type        = string
 }
 
+variable "database_name" {
+  description = "The name of the Cloud SQL database."
+  type        = string
+}
+
 variable "gcp_region" {
   description = "The GCP region to deploy the instance to."
   type        = string
