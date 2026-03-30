@@ -42,7 +42,7 @@ module "app_secrets" {
   source = "../../modules/secrets"
   
   secrets = {
-    "gym-db-connection-string-prod" = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};Encrypt=True;TrustServerCertificate=True;"
+    "gym-db-connection-string-prod" = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${var.db_user};Password=${var.db_password};Encrypt=True;TrustServerCertificate=True;"
     "gym-jwt-secret-key-prod" = var.jwt_secret_key
   }
 }

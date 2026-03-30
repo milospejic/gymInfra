@@ -10,16 +10,14 @@ resource "google_compute_subnetwork" "default" {
   network       = google_compute_network.default.id
 }
 
-# Create an IP address
 resource "google_compute_global_address" "private_ip_alloc" {
-  name          = "private-ip-alloc"
+  name          = "${var.network_name}-private-ip-alloc"
   purpose       = "VPC_PEERING"
   address_type  = "INTERNAL"
   prefix_length = 16
   network       = google_compute_network.default.id
 }
 
-# Create a private connection
 resource "google_service_networking_connection" "default" {
   network                 = google_compute_network.default.id
   service                 = "servicenetworking.googleapis.com"
