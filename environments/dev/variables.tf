@@ -38,3 +38,10 @@ variable "database_name" {
   type        = string
   sensitive   = true
 }
+
+
+variable "jwt_secret_key" {
+  description = "The secret key used for signing JWTs in Dev"
+  type        = string
+  sensitive   = true
+}

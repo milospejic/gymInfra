@@ -39,10 +39,14 @@ module "cloud_sql_instance" {
   database_name              = var.database_name
 }
 
-module "db_secret" {
-  source      = "../../modules/secrets"
-  secret_id   = "gym-db-connection-string-dev"
-  secret_data = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${var.db_user};Password=${var.db_password};TrustServerCertificate=True"
+module "app_secrets" {
+  source = "../../modules/secrets"
+  
+  secrets = {
+    "gym-db-connection-string-dev" = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${var.db_user};Password=${var.db_password};Encrypt=True;TrustServerCertificate=True;"
+    
+    "gym-jwt-secret-key-dev" = var.jwt_secret_key
+  }
 }
 
 module "cloud_run_service" {
@@ -52,12 +56,15 @@ module "cloud_run_service" {
   image_name   = "us-docker.pkg.dev/cloudrun/container/hello" 
 
   network_name      = module.network.network_name
-  db_secret_id      = module.db_secret.secret_id
-  db_secret_full_id = module.db_secret.secret_full_id
-
-  environment       = "Development"
+  
+  db_secret_id      = module.app_secrets.secret_ids["gym-db-connection-string-dev"]
+  db_secret_full_id = module.app_secrets.secret_full_ids["gym-db-connection-string-dev"]
+  
+  jwt_secret_id      = module.app_secrets.secret_ids["gym-jwt-secret-key-dev"]
+  jwt_secret_full_id = module.app_secrets.secret_full_ids["gym-jwt-secret-key-dev"]
+  
+  environment       = "Development" 
 }
-
 module "artifact_registry" {
   source        = "../../modules/artifact-registry"
   location      = var.gcp_region
