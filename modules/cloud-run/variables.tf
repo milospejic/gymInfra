@@ -44,3 +44,13 @@ variable "environment" {
   description = "The environment the app is running in (e.g., Development, Production)"
   type        = string
 }
+
+variable "jwt_secret_id" {
+  description = "The ID of the JWT secret in Secret Manager"
+  type        = string
+}
+
+variable "jwt_secret_full_id" {
+  description = "The full resource ID of the JWT secret in Secret Manager"
+  type        = string
+}

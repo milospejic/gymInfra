@@ -32,3 +32,16 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+
+variable "database_name" {
+  description = "The name of the database"
+  type        = string
+  sensitive   = true
+}
+
+
+variable "jwt_secret_key" {
+  description = "The secret key used for signing JWTs in Prod"
+  type        = string
+  sensitive   = true
+}

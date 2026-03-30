@@ -1,5 +1,7 @@
+
 resource "google_secret_manager_secret" "default" {
-  secret_id = var.secret_id
+  for_each  = toset(nonsensitive(keys(var.secrets)))
+  secret_id = each.key
 
   replication {
     auto {}
@@ -7,6 +9,8 @@ resource "google_secret_manager_secret" "default" {
 }
 
 resource "google_secret_manager_secret_version" "default" {
-  secret      = google_secret_manager_secret.default.id
-  secret_data = var.secret_data
+  for_each    = toset(nonsensitive(keys(var.secrets)))
+  secret      = google_secret_manager_secret.default[each.key].id
+  
+  secret_data = var.secrets[each.key]
 }

@@ -30,18 +30,21 @@ module "network" {
 
 module "cloud_sql_instance" {
   source                     = "../../modules/cloud-sql"
-  instance_name              = "gym-app-db-instance-private-prod" 
+  instance_name              = "gym-app-db-instance-private-prod"
   gcp_region                 = var.gcp_region
   network_id                 = module.network.network_id
   db_root_password           = var.db_password
   db_user                    = var.db_user
   private_service_connection = module.network.private_vpc_connection
+  database_name              = var.database_name
 }
-
-module "db_secret" {
-  source      = "../../modules/secrets"
-  secret_id   = "gym-db-connection-string-prod" 
-  secret_data = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};TrustServerCertificate=True"
+module "app_secrets" {
+  source = "../../modules/secrets"
+  
+  secrets = {
+    "gym-db-connection-string-prod" = "Server=${module.cloud_sql_instance.private_ip_address};Database=GymDB;User ID=${module.cloud_sql_instance.db_user};Password=${module.cloud_sql_instance.db_password};Encrypt=True;TrustServerCertificate=True;"
+    "gym-jwt-secret-key-prod" = var.jwt_secret_key
+  }
 }
 
 module "cloud_run_service" {
@@ -51,10 +54,14 @@ module "cloud_run_service" {
   image_name   = "us-docker.pkg.dev/cloudrun/container/hello" 
 
   network_name      = module.network.network_name
-  db_secret_id      = module.db_secret.secret_id
-  db_secret_full_id = module.db_secret.secret_full_id
   
-  environment       = "Production" # 
+  db_secret_id      = module.app_secrets.secret_ids["gym-db-connection-string-prod"]
+  db_secret_full_id = module.app_secrets.secret_full_ids["gym-db-connection-string-prod"]
+  
+  jwt_secret_id      = module.app_secrets.secret_ids["gym-jwt-secret-key-prod"]
+  jwt_secret_full_id = module.app_secrets.secret_full_ids["gym-jwt-secret-key-prod"]
+  
+  environment       = "Production" 
 }
 
 module "artifact_registry" {

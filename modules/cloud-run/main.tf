@@ -9,6 +9,12 @@ resource "google_secret_manager_secret_iam_member" "secret_access" {
   member    = "serviceAccount:${google_service_account.cloud_run_sa.email}"
 }
 
+resource "google_secret_manager_secret_iam_member" "jwt_secret_access" {
+  secret_id = var.jwt_secret_full_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.cloud_run_sa.email}"
+}
+
 
 resource "google_cloud_run_v2_service" "default" {
   name     = var.service_name
@@ -49,6 +55,16 @@ resource "google_cloud_run_v2_service" "default" {
       env {
         name  = "ASPNETCORE_ENVIRONMENT"
         value = var.environment
+      }
+
+      env {
+        name = "Jwt__Key"
+        value_source {
+          secret_key_ref {
+            secret  = var.jwt_secret_id
+            version = "latest"
+          }
+        }
       }
     }
     vpc_access {
