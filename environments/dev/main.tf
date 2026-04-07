@@ -49,6 +49,16 @@ module "app_secrets" {
   }
 }
 
+module "frontend" {
+  source         = "../../modules/frontend"
+  
+  bucket_prefix  = "gym-app-ui-dev"
+  gcp_region     = var.gcp_region
+  force_destroy  = true 
+
+  ci_cd_sa_email = "gym-app-sa@${var.gcp_project_id}.iam.gserviceaccount.com"
+}
+
 module "cloud_run_service" {
   source       = "../../modules/cloud-run"
   service_name = "gym-backend-service-dev"
